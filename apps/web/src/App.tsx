@@ -136,7 +136,7 @@ function EvaluationFirewall() {
       <div className="firewall-copy">
         <p className="eyebrow">A fairness rule behind every score</p>
         <h3 id="firewall-title">The model cannot practice on its final exam</h3>
-        <p>Imagine teaching from flashcards and then grading with the very same cards. A high score could mean real learning—or simply remembering the answers. This project keeps three image groups separate so the final score remains meaningful.</p>
+        <p>Imagine teaching from flashcards and then grading with the same cards. A high score could mean real learning, or simply remembering the answers. This project keeps three image groups separate so the final score remains meaningful.</p>
       </div>
       <ol className="firewall-flow">
         <li><span>1</span><div><strong>New-skill practice</strong><p>Food, satellite, or pet images update the small LoRA adapters.</p></div></li>
@@ -204,7 +204,7 @@ function CodeArchaeology() {
   const findings = [
     {
       label: "What appeared",
-      title: "A historical code scaffold—not another result bundle",
+      title: "A historical code scaffold, not another result bundle",
       body: "The newly supplied DL Final folder contains CLIP/LoRA source code, tests, scripts, and two notebook templates. It contains no datasets, checkpoints, embeddings, result tables, logs, or executed notebook outputs. Source code can show what someone intended to build; only saved run evidence can show what actually happened.",
       evidence: "42 outer-folder files · 32 Python files · 0 stored notebook outputs",
       status: "lineage evidence",
@@ -212,7 +212,7 @@ function CodeArchaeology() {
     {
       label: "Original intent",
       title: "The ambition was already broader than one chart",
-      body: "The scaffold planned Food-101 adaptation, COCO and Flickr evaluation, seven dataset loaders, image/text drift, semantic clusters, drift speed, checkpoint animations, and an interactive Plotly dashboard. Its LoRA settings—rank 8, alpha 16, q_proj and v_proj—match a central design thread that survived into the rebuilt project.",
+      body: "The scaffold planned Food-101 adaptation, COCO and Flickr evaluation, seven dataset loaders, image/text drift, semantic clusters, drift speed, checkpoint animations, and an interactive Plotly dashboard. Its LoRA settings (rank 8, alpha 16, q_proj and v_proj) match a central design thread that survived into the rebuilt project.",
       evidence: "CLIP ViT-B/32 · rank-8 LoRA · cosine, centroid, Frechet, and alignment metrics",
       status: "implemented + planned code",
     },
@@ -226,7 +226,7 @@ function CodeArchaeology() {
     {
       label: "Scientific risks",
       title: "Several shortcuts could turn an attractive story into a wrong one",
-      body: "Repeated Food-101 class captions were treated as if they were competing negatives. Internal drift alone was labeled catastrophic forgetting without requiring an accuracy loss. The early forecast could use later points from the same trajectory. And this branch evaluates COCO—not the CIFAR-10 path described in the submitted study—so it cannot be assumed to have produced that report.",
+      body: "Repeated Food-101 class captions were treated as if they were competing negatives. Internal drift alone was labeled catastrophic forgetting without requiring an accuracy loss. The early forecast could use later points from the same trajectory. This branch evaluates COCO, not the CIFAR-10 path described in the submitted study, so it cannot be assumed to have produced that report.",
       evidence: "supervision semantics · performance/geometry conflation · future-information leakage · branch mismatch",
       status: "audit finding",
     },
@@ -282,7 +282,7 @@ function ChartDecoder() {
 const GUIDE_ANSWERS = [
   { terms: ["what did", "actually do", "ali do", "project"], answer: "Ali began with an already-trained CLIP image-and-text model. He attached small LoRA adapters, trained those adapters on a new image domain, saved intermediate checkpoints, tested both the new task and an older retained task, measured internal representation change, repeated the experiment across seeds, methods, and dataset pairs, and rebuilt the work as a reproducible interactive system." },
   { terms: ["clip"], answer: "CLIP means Contrastive Language–Image Pre-training. It contains an image encoder and a text encoder trained to place matching pictures and descriptions near each other in a shared numeric space. This project starts from the existing CLIP ViT-B/32 model rather than training CLIP from scratch." },
-  { terms: ["lora", "adapter", "fine-tun"], answer: "LoRA means Low-Rank Adaptation. Instead of changing all ~88 million CLIP parameters, the project freezes the original model and trains 294,912 small adapter parameters inserted into attention layers—about 0.34% of the model." },
+  { terms: ["lora", "adapter", "fine-tun"], answer: "LoRA means Low-Rank Adaptation. Instead of changing all ~88 million CLIP parameters, the project freezes the original model and trains 294,912 small adapter parameters inserted into attention layers. That is about 0.34% of the model." },
   { terms: ["cifar", "food", "dataset", "mnist", "eurosat", "pets"], answer: "A dataset is a labeled collection of examples. Food-101, EuroSAT, and Oxford Pets are learning datasets in three separate scenarios. CIFAR-10, CIFAR-100, and MNIST are retained-task checks: the model is evaluated on them but does not use them for that scenario's training updates." },
   { terms: ["cka", "drift", "representation"], answer: "A representation is the model's internal numeric description of an image. CKA compares two collections of representations: 1 means highly similar. This project often shows 1 − CKA, so 0 means no measured change and larger values mean more drift. Drift is change, not automatically damage." },
   { terms: ["find", "result", "conclusion", "learn"], answer: "The most important conclusion is that internal drift and forgetting are not interchangeable. In one scenario the retained score fell, in another internal drift was much larger but the retained score barely fell, and in the Pets-to-MNIST scenario both the new and retained scores improved while representations still moved." },
@@ -539,7 +539,7 @@ function RecoveryCurve({ interpolation }: { interpolation: InterpolationArtifact
         <div><span>Adapted</span><strong>{pct(point.adaptation.top1_accuracy.mean)}</strong><small>{intervalText(point.adaptation.top1_accuracy)}</small></div>
         <div><span>CKA loss</span><strong>{fixed(1 - point.geometry.linear_cka.mean, 4)}</strong><small>baseline = 0</small></div>
       </div>
-      <Definition>{interpolation.publication_caveat} Alpha was inspected on the same local evaluation scenario, so this is a recovery curve—not a held-out model-selection result.</Definition>
+      <Definition>{interpolation.publication_caveat} Alpha was inspected on the same local evaluation scenario, so this is a recovery curve, not a held-out model-selection result.</Definition>
     </div>
   );
 }
@@ -672,7 +672,7 @@ function ExpandedValidation({ artifact }: { artifact: BenchmarkArtifact }) {
     <div className="expanded-validation">
       <div>
         <p className="eyebrow">Expanded confirmation check · 3 new seeds</p>
-        <h3>The larger local probe reproduced the trade-off—not a universal rule</h3>
+        <h3>The larger local probe reproduced the trade-off. It is not a universal rule.</h3>
         <p>This preregistered check kept the same CLIP model and LoRA adapter, while increasing the Food-101 sample from 6 classes × 4 training images to 8 × 8, the retained CIFAR-10 check from 30 to 100 images, and the schedule from 20 to 50 updates.</p>
       </div>
       <EvidenceChip manifestPath={artifact.source_manifest.public_path}>Expanded local tier · 50 updates · 3 seeds</EvidenceChip>
@@ -739,7 +739,7 @@ function ReleaseGate({ benchmark }: { benchmark: BenchmarkArtifact }) {
   const approvalReady = gates.every((gate) => gate.passed);
   const reviewOutcome = approvalReady ? "Eligible for recorded approval" : "Human review required";
   const reviewBrief = [
-    "REPRESENTATION DRIFT LAB — RELEASE REVIEW BRIEF",
+    "REPRESENTATION DRIFT LAB: RELEASE REVIEW BRIEF",
     `Outcome: ${reviewOutcome}`,
     `Evidence status: ${benchmark.evidence_status}`,
     `Run: ${benchmark.run_id}`,
@@ -762,7 +762,7 @@ function ReleaseGate({ benchmark }: { benchmark: BenchmarkArtifact }) {
     <section className="release-gate" aria-labelledby="release-gate-title">
       <div className="release-gate-copy">
         <p className="eyebrow">Human-in-the-loop deployment guardrail</p>
-        <h3 id="release-gate-title">A score is evidence—not permission to ship</h3>
+        <h3 id="release-gate-title">A score is evidence. It is not permission to ship.</h3>
         <p>Try two hypothetical thresholds. The calculator evaluates them against a real saved checkpoint, but it cannot approve a release. The evidence is still preliminary, so this update remains in human review even if the numeric checks pass.</p>
         <div className="release-controls">
           <label htmlFor="retention-floor">Minimum retained accuracy <strong>{pct(minimumRetention)}</strong></label>
@@ -786,7 +786,7 @@ function ReleaseGate({ benchmark }: { benchmark: BenchmarkArtifact }) {
         <p>This is the record a reviewer would inspect before recording a decision. It updates with the two illustrative thresholds above and deliberately omits a fake approval timestamp or signature.</p>
         <pre aria-label="Deterministic release review brief">{reviewBrief}</pre>
       </details>
-      <p className="release-note"><strong>What this demonstrates:</strong> a deployment decision needs more than one accuracy number. It combines performance, internal change, repeatability, evidence quality, and accountable human review. The thresholds are illustrative—not a validated safety standard.</p>
+      <p className="release-note"><strong>What this demonstrates:</strong> a deployment decision needs more than one accuracy number. It combines performance, internal change, repeatability, evidence quality, and accountable human review. The thresholds are illustrative, not a validated safety standard.</p>
     </section>
   );
 }
@@ -796,7 +796,7 @@ function ImpactScopeAudit() {
     <section className="impact-scope-audit" aria-labelledby="impact-scope-title">
       <div>
         <p className="eyebrow">Scope and impact audit</p>
-        <h3 id="impact-scope-title">This project tests models—not people</h3>
+        <h3 id="impact-scope-title">This project tests models, not people</h3>
         <p>The experiments use public image datasets labeled mostly with objects, food, places, pets, and digits. They do not simulate a real decision about a person or service. That means a clean benchmark is useful evidence about model behavior, but it is not proof of fairness in a human setting.</p>
       </div>
       <div className="impact-scope-grid">
@@ -806,7 +806,7 @@ function ImpactScopeAudit() {
       </div>
       <details>
         <summary>Read the full fairness and feedback-loop scope audit</summary>
-        <p>This interactive guide does not learn from visitor input. It is offline-first, and sensitive-looking questions are stopped in the browser before a provider request. Any future fairness claim needs a real decision context, appropriate consented evaluation data, an outcome measure, and a stated limit—not a borrowed benchmark metric.</p>
+        <p>This interactive guide does not learn from visitor input. It is offline-first, and sensitive-looking questions are stopped in the browser before a provider request. Any future fairness claim needs a real decision context, appropriate consented evaluation data, an outcome measure, and a stated limit. A borrowed benchmark metric is not enough.</p>
         <p>A real deployment review would also name the decision owner, identify who could be affected, preserve an appeal or correction path, prohibit automatic learning from complaints or overrides by default, and define monitoring and rollback before a trial begins.</p>
       </details>
     </section>
@@ -918,11 +918,14 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <a className="wordmark" href="#top"><span>RD</span> Representation Drift Lab</a>
+        <a className="wordmark" href="#top"><span>RD</span><span className="wordmark-name">Representation Drift Lab</span></a>
         <nav aria-label="Project sections">
           <a href="#foundations">Start at zero</a><a href="#datasets">See the data</a><a href="#explore">Experiment</a><a href="#twist">The twist</a><a href="#guide">Ask</a><a href="#reports">Reports</a>
         </nav>
-        <a className="report-link" href={staticAsset("report/original-course-report.pdf")} target="_blank" rel="noreferrer">Class report · PDF</a>
+        <div className="header-links">
+          <a className="all-projects-link" href="https://ali-hasan-ai.vercel.app/#labs">All projects</a>
+          <a className="report-link" href={staticAsset("report/original-course-report.pdf")} target="_blank" rel="noreferrer">Class report · PDF</a>
+        </div>
       </header>
 
       <main id="main">
@@ -931,7 +934,7 @@ function App() {
             <p className="eyebrow">Ali Hasan · independent post-course extension</p>
             <h1>Can teaching an AI something new make it <em>forget?</em></h1>
             <p className="hero-lede">
-              I taught an existing image-and-text model to recognize new kinds of images, then checked whether it became worse at things it already knew. This page explains every part of that process from the beginning—no AI background assumed.
+              I adapted an existing image-and-text model to recognize new image categories. Then I checked whether it got worse at categories it already knew. Start with the basics or inspect the evidence. No AI background required.
             </p>
             <div className="hero-actions"><a className="button primary" href="#foundations">Start from absolute zero</a><a className="button ghost" href="#datasets">Show me the images</a></div>
             <p className="evidence-banner"><span /> Preliminary local evidence · 3 independent seeds · every number traceable</p>
@@ -951,7 +954,7 @@ function App() {
         <section className="scope-strip" aria-label="Project scope">
           <div><span>Plain-English question</span><strong>Can a model learn a new skill without damaging an old one?</strong></div>
           <div><span>What I changed</span><strong>Small adapters inside an existing image model</strong></div>
-          <div><span>What the evidence means</span><strong>A careful local case study—not a universal law about AI</strong></div>
+          <div><span>What the evidence means</span><strong>A local case study. Not a general rule about AI.</strong></div>
         </section>
 
         <section className="section foundations" id="foundations">
@@ -960,7 +963,7 @@ function App() {
             <p>An AI model is software that learns patterns from examples. An image-classification model receives a picture and chooses a category such as “cat,” “ship,” or “hot and sour soup.” Training changes the model using labeled examples; evaluation tests it on examples it did not update from.</p>
           </div>
           <div className="concept-grid">
-            <article><span>1</span><h3>Model</h3><p>A large collection of adjustable numbers—parameters—that turns an input into an output. Here the input is an image and the output is a category prediction.</p></article>
+            <article><span>1</span><h3>Model</h3><p>A large collection of adjustable numbers, called parameters, that turns an input into an output. Here the input is an image and the output is a category prediction.</p></article>
             <article><span>2</span><h3>Dataset</h3><p>An organized collection of examples and labels. “Image of a frog” plus the label “frog” is one labeled example.</p></article>
             <article><span>3</span><h3>Training</h3><p>Show examples, measure mistakes, and slightly adjust parameters so future predictions improve. One adjustment cycle is a training step.</p></article>
             <article><span>4</span><h3>Evaluation</h3><p>Test the model on held-out examples without changing it. This separates “did it learn?” from “did we merely show it the answers?”</p></article>
@@ -974,12 +977,12 @@ function App() {
         </section>
 
         <section className="section datasets-section" id="datasets">
-          <div className="section-heading"><div><p className="eyebrow">02 · See the evidence inputs</p><h2>What are Food-101, CIFAR, EuroSAT, Pets, and MNIST?</h2></div><p>They are public labeled image datasets—not models and not methods. Each experiment pairs one <strong>learning dataset</strong> with one separate <strong>memory check</strong>. Change the scenario below to inspect real examples and their roles.</p></div>
+          <div className="section-heading"><div><p className="eyebrow">02 · See the evidence inputs</p><h2>What are Food-101, CIFAR, EuroSAT, Pets, and MNIST?</h2></div><p>They are public labeled image datasets. They are not models or methods. Each experiment pairs one <strong>learning dataset</strong> with one separate <strong>memory check</strong>. Change the scenario below to inspect real examples and their roles.</p></div>
           <DatasetLab gallery={datasetGallery} />
         </section>
 
         <section className="section visual-school" id="visual-school">
-          <div className="section-heading"><div><p className="eyebrow">03 · Learn the visual language</p><h2>What does each output show—and how should I read it?</h2></div><p>The diagrams below teach the grammar first. After that, the experiment explorer uses the same visual forms with measured data. Nothing should require guessing what an axis, color, cell, or line means.</p></div>
+          <div className="section-heading"><div><p className="eyebrow">03 · Learn the visual language</p><h2>What does each output show? How should I read it?</h2></div><p>The diagrams below teach the grammar first. After that, the experiment explorer uses the same visual forms with measured data. Nothing should require guessing what an axis, color, cell, or line means.</p></div>
           <ChartDecoder />
         </section>
 
@@ -990,7 +993,7 @@ function App() {
 
         <section className="section" id="explore">
           <div className="section-heading">
-            <div><p className="eyebrow">04 · Now use the real outputs</p><h2>Watch the model learn—and check what it keeps</h2></div>
+            <div><p className="eyebrow">04 · Now use the real outputs</p><h2>Watch the model learn and check what it keeps</h2></div>
             <p>A <strong>checkpoint</strong> is a saved moment during training. Move the control to synchronize the scores and internal measurements. “Accuracy” means the percentage of held-out images assigned the correct label.</p>
           </div>
           <div className="metric-primer" aria-label="How to read the experiment numbers">
@@ -1022,7 +1025,7 @@ function App() {
           <div className="section-heading"><div><p className="eyebrow">05 · The twist</p><h2>The first result was real. The simple explanation was not.</h2></div><p>The Food-101 → CIFAR-10 experiment showed one familiar trade-off: the model learned a new skill while its old score slipped. The next question was whether internal change reliably explained that pattern. I tested that assumption before treating it as a conclusion.</p></div>
           <div className="twist-statement"><div><span>What one pair suggested</span><strong>“More internal change may mean more forgetting.”</strong></div><i aria-hidden="true">→</i><div><span>What three pairs showed</span><strong>Change could accompany forgetting, little performance loss, or improvement.</strong></div></div>
           <DomainStressTest artifact={domains} />
-          <div className="plain-callout"><strong>What changed after adding more domains:</strong><p>the original “drift predicts forgetting” story became less convincing. Across these scenarios, similar concepts behaved differently, so drift is best treated as diagnostic evidence—not a verdict.</p></div>
+          <div className="plain-callout"><strong>What changed after adding more domains:</strong><p>The original “drift predicts forgetting” story became less convincing. Across these scenarios, similar concepts behaved differently. Drift is useful diagnostic evidence, not a verdict.</p></div>
           {!expandedValidation && <div className="lazy-panel expanded-loader"><div><p className="eyebrow">Expanded fixed-split validation · 204 KB on demand</p><h3>Check the larger Food-101 → CIFAR-10 probe</h3><p>The original local run is intentionally small. This preregistered three-seed confirmation check increases both the adaptation and retained evaluation samples without changing the model family or adapter method.</p></div><button onClick={loadExpandedValidation} disabled={expandedLoading}>{expandedLoading ? "Loading…" : "Load expanded confirmation"}</button></div>}
           {expandedError && <p className="expanded-error" role="status">The expanded artifact could not load: {expandedError}</p>}
           {expandedValidation && <ExpandedValidation artifact={expandedValidation} />}
@@ -1056,15 +1059,15 @@ function App() {
         </section>
 
         <section className="section" id="research">
-          <div className="section-heading"><div><p className="eyebrow">07 · Test the hypothesis honestly</p><h2>The prediction idea failed its first test</h2></div><p>I explored whether early internal change could warn about later forgetting. The measured cases below show why a single drift score is not enough. Separately, I built a held-out evaluator for a future warning system—but its current inputs are synthetic, so it demonstrates evaluation machinery, not real prediction.</p></div>
+          <div className="section-heading"><div><p className="eyebrow">07 · Test the hypothesis honestly</p><h2>The prediction idea failed its first test</h2></div><p>I explored whether early internal change could warn about later forgetting. The measured cases below show why one drift score is not enough. I also built a held-out evaluator for a future warning system. Its current inputs are synthetic, so it demonstrates evaluation machinery, not real prediction.</p></div>
           <div className="failure-grid">
             <article><span className="case-number">01</span><h3>Geometry moved; accuracy did not</h3><p>In seed 42, retained accuracy returned to its {pct(0.7333)} baseline at step 20 while retained CKA fell to 0.9882. Drift and forgetting are not interchangeable.</p><small>Observed local case · config a3410b237d0c5b79</small></article>
             <article><span className="case-number">02</span><h3>Performance briefly improved during drift</h3><p>At step 10, the same run's retained accuracy rose by 3.3 points even as its representation departed from baseline. A scalar drift alarm can miss sign and task relevance.</p><small>Observed local case · seed 42</small></article>
-            <article><span className="case-number">03</span><h3>The legacy forecast failed</h3><p>The original step-8,000 forecast predicted final cosine drift of 0.6647. The saved artifact ended at 0.3055—an absolute error of 0.3592.</p><small>Historical negative result · source bundle registered</small></article>
+            <article><span className="case-number">03</span><h3>The legacy forecast failed</h3><p>The original step-8,000 forecast predicted final cosine drift of 0.6647. The saved artifact ended at 0.3055. The absolute error was 0.3592.</p><small>Historical negative result · source bundle registered</small></article>
             <article><span className="case-number">04</span><h3>A fourth pair failed its validity check</h3><p>An exploratory Pets-to-EuroSAT run began at 0% retained accuracy in all three seeds. Because a floor cannot reveal further forgetting, I preserved the artifact but excluded it from the three-scenario comparison.</p><small>Excluded run · zero-score floor · no scientific claim</small></article>
           </div>
           <details className="synthetic-evaluator">
-            <summary>Inspect the synthetic evaluator—not a real forecasting result</summary>
+            <summary>Inspect the synthetic evaluator. It is not a real forecasting result.</summary>
             <p>The evaluator holds out scenarios, compares a proposed warning model with simple baselines, and checks calibration. Those are the right mechanics for a future forecast study. Its current predictor observations are synthetic by design, so the numbers below do not claim that real forgetting can be predicted.</p>
             <div className="warning-banner"><strong>{earlyWarning.evidence_status.replaceAll("-", " ")}</strong><span>{earlyWarning.publication_caveat}</span></div>
             <div className="metric-grid warning-metrics">

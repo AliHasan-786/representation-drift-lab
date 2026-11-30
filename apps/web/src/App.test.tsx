@@ -57,16 +57,17 @@ describe("portfolio visitor flow", () => {
     const reportLinks = screen.getAllByRole("link", { name: /report/i });
     expect(reportLinks.some((link) => link.getAttribute("href") === "/report/representation-drift-lab-report.pdf")).toBe(true);
     expect(reportLinks.some((link) => link.getAttribute("href") === "/report/original-course-report.pdf")).toBe(true);
+    expect(screen.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "https://ali-hasan-ai.vercel.app/#labs");
   });
 
   it("keeps preliminary evidence behind a human release review gate", async () => {
     render(<App />);
-    expect(await screen.findByRole("heading", { name: /score is evidence—not permission to ship/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /score is evidence\. it is not permission to ship/i })).toBeInTheDocument();
     expect(screen.getByText("Needs human review")).toBeInTheDocument();
     const retentionFloor = screen.getByLabelText(/Minimum retained accuracy/i);
     fireEvent.change(retentionFloor, { target: { value: "0.72" } });
     expect(screen.getByText("At least one numeric gate failed")).toBeInTheDocument();
-    expect(screen.getByText(/thresholds are illustrative—not a validated safety standard/i)).toBeInTheDocument();
+    expect(screen.getByText(/thresholds are illustrative, not a validated safety standard/i)).toBeInTheDocument();
     expect(screen.getByText("Open the deterministic review brief")).toBeInTheDocument();
   });
 
@@ -81,7 +82,7 @@ describe("portfolio visitor flow", () => {
 
   it("distinguishes benchmark checks from fairness claims about people", async () => {
     render(<App />);
-    expect(await screen.findByRole("heading", { name: /This project tests models—not people/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /This project tests models, not people/i })).toBeInTheDocument();
     expect(screen.getByText(/not proof of fairness in a human setting/i)).toBeInTheDocument();
     expect(screen.getByText(/Reporting a fairness score anyway would create false precision/i)).toBeInTheDocument();
     expect(screen.getByText(/Read the full fairness and feedback-loop scope audit/i)).toBeInTheDocument();
@@ -91,7 +92,7 @@ describe("portfolio visitor flow", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: /The prediction idea failed its first test/i })).toBeInTheDocument();
     expect(screen.getByText(/Geometry moved; accuracy did not/i)).toBeInTheDocument();
-    expect(screen.getByText(/Inspect the synthetic evaluator—not a real forecasting result/i)).toBeInTheDocument();
+    expect(screen.getByText(/Inspect the synthetic evaluator\. It is not a real forecasting result/i)).toBeInTheDocument();
     expect(screen.getByText(/synthetic methodology validation/i)).toBeInTheDocument();
   });
 
