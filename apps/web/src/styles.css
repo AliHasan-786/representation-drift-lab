@@ -223,6 +223,7 @@ h1 em { color: var(--acid); font-family: "Newsreader", Georgia, serif; font-weig
 .metric-primer strong { color: var(--acid); font-size: .78rem; }
 .metric-primer p { margin: .65rem 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; }
 .timeline-control { margin-bottom: 2rem; padding: 1.4rem 1.6rem; border: 1px solid var(--line); background: var(--panel); }
+#checkpoint { scroll-margin-top: 9rem; }
 .timeline-control label, .simulator label { display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--muted); font-size: .82rem; }
 .timeline-control label strong, .simulator label strong { color: inherit; font-family: "DM Mono", monospace; }
 input[type="range"] { width: 100%; accent-color: var(--acid); cursor: pointer; }

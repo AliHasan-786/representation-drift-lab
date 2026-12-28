@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import benchmark from "../../../public/data/benchmark-local.json";
 import detail from "../../../public/data/reproduction-local.json";
@@ -60,6 +60,40 @@ describe("portfolio visitor flow", () => {
     expect(screen.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "https://ali-hasan-ai.vercel.app/#labs");
   });
 
+  it("uses percentage points for checkpoint changes and percent for accuracy levels", async () => {
+    const { container } = render(<App />);
+    const slider = await screen.findByRole("slider", { name: /Training checkpoint/i });
+    const start = benchmark.checkpoints.find(({ step }) => step === 0)!;
+    const end = benchmark.checkpoints.find(({ step }) => step === 20)!;
+    // Use the raw endpoint accuracies, not the stored deltas or UI formatter.
+    const gain = ((end.adaptation.top1_accuracy.mean - start.adaptation.top1_accuracy.mean) * 100).toFixed(1);
+    const loss = ((end.retained.top1_accuracy.mean - start.retained.top1_accuracy.mean) * 100).toFixed(1);
+    expect([gain, loss]).toEqual(["6.9", "-3.3"]);
+    const hero = within(screen.getByLabelText("Primary local result"));
+    expect(hero.getByText(`+${gain} pp`)).toBeInTheDocument();
+    expect(hero.getByText(`${loss} pp`)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Try the checkpoint slider" })).toHaveAttribute("href", "#checkpoint");
+    const readout = within(container.querySelector(".insight-callout")! as HTMLElement);
+    expect(readout.getAllByText("0.0 pp")).toHaveLength(2);
+    fireEvent.change(slider, { target: { value: String(benchmark.checkpoints.indexOf(end)) } });
+    expect(readout.getByText(`+${gain} pp`)).toBeInTheDocument();
+    expect(readout.getByText(`${loss} pp`)).toBeInTheDocument();
+    const accuracy = within(container.querySelector(".metric-grid")! as HTMLElement);
+    expect(accuracy.getByText(`${(end.adaptation.top1_accuracy.mean * 100).toFixed(1)}%`, { selector: "strong" })).toBeInTheDocument();
+  });
+
+  it("keeps the checkpoint explorer available when the microscope fails and can retry", async () => {
+    render(<App />);
+    const button = await screen.findByRole("button", { name: "Load microscope" });
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response);
+    fireEvent.click(button);
+    expect(await screen.findByText(/microscope could not load/i)).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /Training checkpoint/i })).toBeInTheDocument();
+    fireEvent.click(button);
+    expect(await screen.findByRole("heading", { name: "Class microscope" })).toBeInTheDocument();
+    expect(screen.queryByText(/microscope could not load/i)).not.toBeInTheDocument();
+  });
+
   it("keeps preliminary evidence behind a human release review gate", async () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: /score is evidence\. it is not permission to ship/i })).toBeInTheDocument();
@@ -101,6 +135,7 @@ describe("portfolio visitor flow", () => {
     expect(await screen.findByRole("button", { name: "Load expanded confirmation" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Load expanded confirmation" }));
     expect(await screen.findByRole("heading", { name: /larger local probe reproduced the trade-off/i })).toBeInTheDocument();
+    expect(screen.getByText(/-11\.4 pp–\+46\.8 pp/)).toBeInTheDocument();
     expect(screen.getByText(/one backbone, one domain pair, and three seeds/i)).toBeInTheDocument();
   });
 

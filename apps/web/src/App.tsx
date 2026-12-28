@@ -16,6 +16,10 @@ import type {
 } from "./types";
 
 const pct = (value: number, digits = 1) => `${(value * 100).toFixed(digits)}%`;
+const pp = (value: number) => {
+  const points = Math.abs(value * 100).toFixed(1);
+  return `${Number(points) === 0 ? "" : value < 0 ? "-" : "+"}${points} pp`;
+};
 const fixed = (value: number, digits = 3) => value.toFixed(digits);
 const staticAsset = (path: string) => {
   if (/^https?:\/\//.test(path)) return path;
@@ -38,7 +42,7 @@ const fidelityLabel = (fidelity: string) => ({
   "inspired-first-order-gradient-projection-baseline": "First-order gradient projection · inspired baseline",
   "selective-parameter-efficient-baseline": "Selective parameter-efficient baseline",
 }[fidelity] ?? fidelity.replaceAll("-", " "));
-const intervalText = (value: Interval) => `95% t-interval (unclipped): ${pct(value.ci_low)}–${pct(value.ci_high)} · n=${value.n}`;
+const intervalText = (value: Interval, format = pct) => `95% t-interval (unclipped): ${format(value.ci_low)}–${format(value.ci_high)} · n=${value.n}`;
 
 function metric(value: Interval) {
   return (
@@ -648,11 +652,11 @@ function DomainStressTest({ artifact }: { artifact: DomainArtifact }) {
             <h3>{interpretation.title}</h3>
             <p>{interpretation.body}</p>
             <div className="domain-measure">
-              <span>New-task accuracy change</span><strong>{scenario.metrics.adaptation_accuracy_change.mean >= 0 ? "+" : ""}{pct(scenario.metrics.adaptation_accuracy_change.mean)}</strong>
+              <span>New-task accuracy change</span><strong>{pp(scenario.metrics.adaptation_accuracy_change.mean)}</strong>
               {bar(scenario, "adaptation_accuracy_change")}
             </div>
             <div className="domain-measure">
-              <span>Retained-task accuracy change</span><strong>{scenario.metrics.retained_accuracy_change.mean >= 0 ? "+" : ""}{pct(scenario.metrics.retained_accuracy_change.mean)}</strong>
+              <span>Retained-task accuracy change</span><strong>{pp(scenario.metrics.retained_accuracy_change.mean)}</strong>
               {bar(scenario, "retained_accuracy_change")}
             </div>
             <div className="domain-foot"><span>Internal change (1 − CKA)</span><strong>{fixed(scenario.metrics.retained_cka_loss.mean, 4)}</strong></div>
@@ -677,8 +681,8 @@ function ExpandedValidation({ artifact }: { artifact: BenchmarkArtifact }) {
       </div>
       <EvidenceChip manifestPath={artifact.source_manifest.public_path}>Expanded local tier · 50 updates · 3 seeds</EvidenceChip>
       <div className="expanded-metrics">
-        <article><span>New-task change</span><strong>+{pct(final.adaptation.accuracy_change.mean)}</strong><small>{intervalText(final.adaptation.accuracy_change)}</small></article>
-        <article><span>Retained-task change</span><strong>{pct(final.retained.accuracy_change.mean)}</strong><small>{intervalText(final.retained.accuracy_change)}</small></article>
+        <article><span>New-task change</span><strong>{pp(final.adaptation.accuracy_change.mean)}</strong><small>{intervalText(final.adaptation.accuracy_change, pp)}</small></article>
+        <article><span>Retained-task change</span><strong>{pp(final.retained.accuracy_change.mean)}</strong><small>{intervalText(final.retained.accuracy_change, pp)}</small></article>
         <article><span>Internal change</span><strong>{fixed(ckaLoss, 4)}</strong><small>1 − CKA at step {final.step}</small></article>
       </div>
       <div className="expanded-read"><strong>How to read it:</strong><p>At step {final.step}, adaptation rose from {pct(baseline.adaptation.top1_accuracy.mean)} to {pct(final.adaptation.top1_accuracy.mean)} while retained accuracy fell from {pct(baseline.retained.top1_accuracy.mean)} to {pct(final.retained.top1_accuracy.mean)}. That supports the original local forgetting pattern under a larger fixed probe, but one backbone, one domain pair, and three seeds still do not establish a general law.</p></div>
@@ -825,6 +829,7 @@ function App() {
   const [selected, setSelected] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
   const [expandedLoading, setExpandedLoading] = useState(false);
   const [expandedError, setExpandedError] = useState<string | null>(null);
   const [driftThreshold, setDriftThreshold] = useState(0.008);
@@ -872,13 +877,14 @@ function App() {
 
   const loadDetail = () => {
     setDetailLoading(true);
+    setDetailError(false);
     fetch(staticAsset("data/reproduction-local.json"))
       .then((response) => {
         if (!response.ok) throw new Error("Detailed artifact unavailable");
         return response.json();
       })
       .then(setDetail)
-      .catch((reason: Error) => setError(reason.message))
+      .catch(() => setDetailError(true))
       .finally(() => setDetailLoading(false));
   };
 
@@ -936,17 +942,17 @@ function App() {
             <p className="hero-lede">
               I adapted an existing image-and-text model to recognize new image categories. Then I checked whether it got worse at categories it already knew. Start with the basics or inspect the evidence. No AI background required.
             </p>
-            <div className="hero-actions"><a className="button primary" href="#foundations">Start from absolute zero</a><a className="button ghost" href="#datasets">Show me the images</a></div>
+            <div className="hero-actions"><a className="button primary" href="#foundations">Start from absolute zero</a><a className="button ghost" href="#checkpoint">Try the checkpoint slider</a><a className="button ghost" href="#datasets">Show me the images</a></div>
             <p className="evidence-banner"><span /> Preliminary local evidence · 3 independent seeds · every number traceable</p>
           </div>
           <div className="hero-result" aria-label="Primary local result">
             <p>One measured example after 20 small training updates</p>
-            <div className="result-number">+{pct(finalCheckpoint.adaptation.accuracy_change.mean)}</div>
-            <span>better at the new food-recognition task</span>
+            <div className="result-number">{pp(finalCheckpoint.adaptation.accuracy_change.mean)}</div>
+            <span>change in food-recognition accuracy</span>
             <hr />
-            <div className="result-number negative">{pct(finalCheckpoint.retained.accuracy_change.mean)}</div>
-            <span>worse at the retained everyday-object task</span>
-            <small>Later sections explain Food-101, CIFAR-10, LoRA, “training steps,” and exactly how these percentages were produced.</small>
+            <div className="result-number negative">{pp(finalCheckpoint.retained.accuracy_change.mean)}</div>
+            <span>change in everyday-object accuracy</span>
+            <small>pp means percentage points: the difference between two accuracy percentages, not a relative change.</small>
             <EvidenceChip manifestPath={benchmark.source_manifest.public_path}>Local tier · 20 updates · 3 seeds</EvidenceChip>
           </div>
         </section>
@@ -997,14 +1003,14 @@ function App() {
             <p>A <strong>checkpoint</strong> is a saved moment during training. Move the control to synchronize the scores and internal measurements. “Accuracy” means the percentage of held-out images assigned the correct label.</p>
           </div>
           <div className="metric-primer" aria-label="How to read the experiment numbers">
-            <article><strong>Δ means “change”</strong><p>A positive value went up from the starting model; a negative value went down.</p></article>
+            <article><strong>Δ means “change”</strong><p>Accuracy changes use percentage points (pp). A rise from 70% to 75% is +5 pp.</p></article>
             <article><strong>n = 3 means three runs</strong><p>The experiment was repeated with three different controlled random starting conditions, called seeds.</p></article>
             <article><strong>Unclipped t-interval shows uncertainty</strong><p>Each 95% interval summarizes variation across three runs. It is intentionally not clipped to 0–100%, so a bound can exceed those limits when the sample is small; the mean is still an accuracy percentage.</p></article>
             <article><strong>CKA compares internals</strong><p>Centered Kernel Alignment compares two sets of internal representations. Here, 1.0 means identical and a lower value means more change.</p></article>
           </div>
           <div className="timeline-control">
             <label htmlFor="checkpoint">Training checkpoint <strong>step {checkpoint.step}</strong></label>
-            <input id="checkpoint" type="range" min="0" max={benchmark.checkpoints.length - 1} step="1" value={selected} onChange={(event) => setSelected(Number(event.target.value))} />
+            <input id="checkpoint" type="range" min="0" max={benchmark.checkpoints.length - 1} step="1" value={selected} aria-valuetext={`Step ${checkpoint.step}`} onChange={(event) => setSelected(Number(event.target.value))} />
             <div className="ticks">{benchmark.checkpoints.map((item) => <span key={item.step}>{item.step}</span>)}</div>
           </div>
           <div className="metric-grid">
@@ -1014,11 +1020,12 @@ function App() {
             <article><span>Image–word match change (Δ)</span><strong>{fixed(checkpoint.cross_modal.retained.alignment_change.mean, 4)}</strong><span className="interval">average paired similarity change · n=3</span></article>
           </div>
           <div className="visual-grid"><AccuracyChart checkpoints={benchmark.checkpoints} selected={selected} onSelect={setSelected} manifestPath={benchmark.source_manifest.public_path} /><LayerMap checkpoint={checkpoint} manifestPath={benchmark.source_manifest.public_path} /></div>
-          <div className="insight-callout"><span>How to read step {checkpoint.step}</span><p>The new Food-101 task changed by <strong>{checkpoint.adaptation.accuracy_change.mean >= 0 ? "+" : ""}{pct(checkpoint.adaptation.accuracy_change.mean)}</strong>; retained CIFAR-10 accuracy changed by <strong>{checkpoint.retained.accuracy_change.mean >= 0 ? "+" : ""}{pct(checkpoint.retained.accuracy_change.mean)}</strong>; and internal CKA similarity is <strong>{fixed(checkpoint.geometry.retained.linear_cka.mean, 4)}</strong>. Read the accuracy and geometry together: one does not replace the other.</p></div>
+          <div className="insight-callout"><span>How to read step {checkpoint.step}</span><p>Food-101 accuracy changed by <strong>{pp(checkpoint.adaptation.accuracy_change.mean)}</strong> and CIFAR-10 accuracy changed by <strong>{pp(checkpoint.retained.accuracy_change.mean)}</strong>. Internal CKA similarity is <strong>{fixed(checkpoint.geometry.retained.linear_cka.mean, 4)}</strong>.</p></div>
           <Provenance benchmark={benchmark} title="the checkpoint explorer" />
 
           {!detail && <div className="lazy-panel"><div><p className="eyebrow">Detailed evidence · 848 KB on demand</p><h3>Open paired embeddings and class errors</h3><p>The initial page stays compact. Load the single-seed detail only when you want to inspect individual classes and fixed-projection sample movement.</p></div><button onClick={loadDetail} disabled={detailLoading}>{detailLoading ? "Loading…" : "Load microscope"}</button></div>}
           {detailedCheckpoint && <div className="visual-grid detail-grid"><EmbeddingMap checkpoint={detailedCheckpoint} /><ClassMicroscope checkpoint={detailedCheckpoint} /></div>}
+          {detailError && <p role="status">The microscope could not load. Select Load microscope to try again.</p>}
         </section>
 
         <section className="section domain-section twist-section" id="twist">
